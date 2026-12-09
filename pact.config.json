@@ -1,0 +1,10 @@
+{
+  "testCommand": "uv run --with pytest --with pytest-cov pytest -q",
+  "maxRounds": 3,
+  "maxParallel": 2,
+  "freebuff": {
+    "serverCommand": "node /home/hatch/workspace/pact-t14/dist/src/bridge/cli.js",
+    "timeoutSeconds": 1200,
+    "costMode": "free"
+  }
+}
