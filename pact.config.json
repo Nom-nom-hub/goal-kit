@@ -3,7 +3,7 @@
   "maxRounds": 3,
   "maxParallel": 2,
   "freebuff": {
-    "serverCommand": "node /home/hatch/workspace/pact-t15/dist/src/bridge/cli.js",
+    "serverCommand": "node /home/hatch/workspace/pact-t16/dist/src/bridge/cli.js",
     "timeoutSeconds": 1200,
     "costMode": "free"
   }
