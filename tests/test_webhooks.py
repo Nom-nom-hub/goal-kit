@@ -557,7 +557,9 @@ class TestRetryLogic:
 
     @patch("goalkit.webhooks.time.sleep")
     @patch("goalkit.webhooks.httpx.post")
-    def test_delivery_max_retries(self, mock_post, mock_sleep, sample_webhook, webhook_manager):
+    def test_delivery_max_retries(
+        self, mock_post, mock_sleep, sample_webhook, webhook_manager
+    ):
         """Test max retry limit."""
         mock_post.side_effect = Exception("Connection error")
 
@@ -575,7 +577,9 @@ class TestRetryLogic:
 
     @patch("goalkit.webhooks.time.sleep")
     @patch("goalkit.webhooks.httpx.post")
-    def test_failure_count_incremented(self, mock_post, mock_sleep, sample_webhook, webhook_manager):
+    def test_failure_count_incremented(
+        self, mock_post, mock_sleep, sample_webhook, webhook_manager
+    ):
         """Test that failure count is incremented."""
         mock_post.side_effect = Exception("Connection error")
 
