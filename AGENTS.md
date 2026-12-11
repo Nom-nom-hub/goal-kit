@@ -6,20 +6,28 @@
 
 - **Build package**: `uv build`
 - **Install locally**: `uv tool install --from . goalkit`
-- **Install globally**: `pip install -e .`
 
 ### Test Commands
 
-- **Run all tests**: `uv run --extra dev pytest`
-- **Run single test file**: `uv run --extra dev pytest tests/test_analyzer.py`
-- **Run integration tests**: `uv run --extra dev pytest -m integration`
+Tests live in `tests/` and are configured by `pytest.ini`, which defines the
+`unit`, `integration`, `slow`, `shell`, and `cross_platform` markers.
+
+- **Run all tests**: `uv run --with pytest --with pytest-cov pytest -q`
+- **Run single test file**: `uv run --with pytest --with pytest-cov pytest -q tests/test_sample.py`
+- **Run integration tests**: `uv run --with pytest --with pytest-cov pytest -q -m integration`
+- **Run unit tests**: `uv run --with pytest --with pytest-cov pytest -q -m unit`
 
 ### Lint/Format Commands
 
-- **Format code**: `uv run --extra dev black src/ scripts/`
-- **Lint code**: `uv run --extra dev ruff check src/ scripts/`
-- **Type check**: `uv run --extra dev mypy src/ scripts/`
-- **Fix lint issues**: `uv run --extra dev ruff check --fix src/ scripts/`
+These checks are scoped to `src/` and are run through `uv` so no global tool
+install is required. They currently report pre-existing findings (black would
+reformat files, ruff reports lint errors, and mypy reports type errors); use
+the fix command below to apply the safe fixes.
+
+- **Format check**: `uv run --with black black --check src/`
+- **Lint code**: `uv run --with ruff ruff check src/`
+- **Type check**: `uv run --with mypy mypy src/`
+- **Fix lint issues**: `uv run --with ruff ruff check --fix src/`
 
 ## Architecture & Codebase Structure
 
@@ -102,4 +110,4 @@
 - **Command Modules**: Subcommands live in `src/goalkit/commands/`, one module per command group
 - **Utilities**: Shared helpers in `src/goalkit/helpers.py`
 - **Agent-Specific**: Templates and scripts organized by agent type
-- **Testing**: Tests use pytest under `tests/` (files named `test_*.py`); run with `uv run --extra dev pytest`, with coverage configured via pytest-cov in `pytest.ini`
+- **Testing**: Tests use pytest under `tests/` (files named `test_*.py`); run with `uv run --with pytest --with pytest-cov pytest -q`, with coverage configured via pytest-cov in `pytest.ini`
