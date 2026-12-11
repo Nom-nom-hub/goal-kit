@@ -1434,12 +1434,6 @@ def init(
             console, ai_choices, "Choose your AI assistant:", "copilot"
         )
 
-    if script_type and script_type not in SCRIPT_TYPE_CHOICES:
-        console.print(
-            f"[red]Error:[/red] Invalid script type '{script_type}'. Choose from: {', '.join(SCRIPT_TYPE_CHOICES.keys())}"
-        )
-        raise typer.Exit(1)
-
     if not ignore_agent_tools:
         agent_config = AGENT_CONFIG.get(selected_ai)
         if agent_config and agent_config["requires_cli"]:
