@@ -6,38 +6,43 @@
 
 - **Build package**: `uv build`
 - **Install locally**: `uv tool install --from . goalkit`
-- **Install globally**: `pip install -e .`
 
 ### Test Commands
 
-Tests live in `tests/` and run with pytest (installed through the `dev` extra).
+Tests live in `tests/` and are configured by `pytest.ini`, which defines the
+`unit`, `integration`, `slow`, `shell`, and `cross_platform` markers.
 
-- **Run all tests**: `uv run --extra dev pytest`
-- **Run single test file**: `uv run --extra dev pytest tests/test_analyzer.py`
-- **Run integration tests**: `uv run --extra dev pytest -m integration`
-- **Run shell script tests**: `bash tests/test_scripts.sh`
+- **Run all tests**: `uv run --with pytest --with pytest-cov pytest -q`
+- **Run single test file**: `uv run --with pytest --with pytest-cov pytest -q tests/test_sample.py`
+- **Run integration tests**: `uv run --with pytest --with pytest-cov pytest -q -m integration`
+- **Run unit tests**: `uv run --with pytest --with pytest-cov pytest -q -m unit`
 
 ### Lint/Format Commands
 
-- **Format code**: `uv run --extra dev black src/ scripts/`
-- **Lint code**: `uv run --extra dev ruff check src/ scripts/`
-- **Type check**: `uv run --extra dev mypy src/ scripts/`
-- **Fix lint issues**: `uv run --extra dev ruff check --fix src/ scripts/`
+These checks are scoped to `src/` and are run through `uv` so no global tool
+install is required. They currently report pre-existing findings (black would
+reformat files, ruff reports lint errors, and mypy reports type errors); use
+the fix command below to apply the safe fixes.
+
+- **Format check**: `uv run --with black black --check src/`
+- **Lint code**: `uv run --with ruff ruff check src/`
+- **Type check**: `uv run --with mypy mypy src/`
+- **Fix lint issues**: `uv run --with ruff ruff check --fix src/`
 
 ## Architecture & Codebase Structure
 
 ### Core Components
 
 - **CLI Framework**: `src/goalkit/__init__.py` - Main Typer-based CLI with agent initialization
-- **Agent Templates**: `templates/` - Markdown templates copied into `.goalkit/templates/` during init
-- **Command Handlers**: `src/goalkit/commands/` - Typer subcommands for status, metrics, milestones, tasks, reporting, and more
-- **Automation Scripts**: `scripts/bash/` and `scripts/powershell/` - Agent-internal scripts that create and update `.goalkit/` documents
-- **Developer Utilities**: `scripts/python/` - `generate_screenshots.py` (README SVG screenshots) and `reviewer.py` (repository review helper)
+- **CLI Commands**: `src/goalkit/commands/` - One module per command (status, milestones, metrics, tasks, reporting, prediction, analytics, aggregation, dependencies, export, doctor, webhooks)
+- **Agent Templates**: `templates/` - Agent-specific command templates and configurations
+- **Developer Scripts**: `scripts/python/` - Development utilities (`reviewer.py`, `generate_screenshots.py`); not part of the installed package
+- **Packaged Scripts**: `scripts/bash/` and `scripts/powershell/` - Goal management scripts invoked by agent commands
 - **Documentation**: `docs/` - MkDocs documentation with GitHub Pages deployment
 
 ### Key Subprojects/Modules
 
-- **Agent Integration**: `src/goalkit/agents.py` - `AGENT_CONFIG` mapping and agent detection
+- **Goal Management**: Scripts for creating, validating, and tracking goals
 - **Project Analysis**: `src/goalkit/analyzer.py` - ProjectAnalyzer for goal extraction and health scoring
 - **Execution Tracking**: `src/goalkit/execution.py` - ExecutionTracker for milestone tracking and execution metrics
 - **Status Command**: `src/goalkit/commands/status.py` - Project status display with JSON output
@@ -46,23 +51,19 @@ Tests live in `tests/` and run with pytest (installed through the `dev` extra).
 - **Metrics Command**: `src/goalkit/commands/metrics.py` - Metrics display with filtering and health scoring
 - **Task Management**: `src/goalkit/tasks.py` - TaskTracker for task creation, status tracking, and aggregation
 - **Tasks Command**: `src/goalkit/commands/tasks.py` - Task display with filtering and statistics
-- **Aggregation & Analytics**: `src/goalkit/aggregation.py`, `src/goalkit/analytics.py` with matching commands
-- **Dependencies**: `src/goalkit/dependencies.py` - Goal dependency graph and validation
-- **Prediction**: `src/goalkit/prediction.py` - Completion forecasting
-- **Reporting & Export**: `src/goalkit/reporting.py`, `src/goalkit/exporters.py` and their commands
-- **Webhooks**: `src/goalkit/webhooks.py` - Event notification integrations
-- **Methodology Validation**: Tests under `tests/` cover the Goal-Driven Development processes
+- **Agent Integration**: Support for Claude, Copilot, Gemini, Cursor, and other AI assistants
+- **Methodology Validation**: pytest-based testing framework for Goal-Driven Development processes
+- **Documentation System**: MkDocs-based documentation with automated deployment
 
 ### Internal APIs
 
-- **Agent Configuration API**: `AGENT_CONFIG` dict mapping agents to their settings
-- **ProjectAnalyzer API**: Analysis class with methods for project loading, goal parsing, completion calculation, health scoring, and phase detection
-- **ExecutionTracker API**: Tracker class with methods for milestone tracking, velocity calculation, momentum scoring, and completion estimation
+- **Agent Configuration API**: `AGENT_CONFIG` dict (defined in `src/goalkit/agents.py`) mapping agents to their settings
+- **Project Analyzer API**: `ProjectAnalyzer` class with methods for project loading, goal parsing, completion calculation, health scoring, and phase detection
+- **Execution Tracker API**: `ExecutionTracker` class with methods for milestone tracking, velocity calculation, momentum scoring, and completion estimation
 - **Status Command API**: Command-line interface for displaying project status with formatted text or JSON output
 - **Milestones Command API**: Command-line interface for displaying milestone progress with goal filtering and timeline visualization
-- **StepTracker**: Hierarchical progress tracking with Rich console output
-- **Template System**: Copying Markdown templates from `templates/` into `.goalkit/templates/`
-- **Validation Framework**: Goal and methodology validation scripts in `scripts/bash/` and `scripts/powershell/`
+- **Step Tracker**: `StepTracker` in `src/goalkit/helpers.py` for hierarchical progress tracking with Rich console output
+- **Validation Framework**: Goal and methodology validation scripts under `scripts/`
 
 ### External Dependencies
 
@@ -70,7 +71,6 @@ Tests live in `tests/` and run with pytest (installed through the `dev` extra).
 - **CLI Framework**: Typer for command-line interface
 - **Rich Output**: Rich library for terminal formatting and progress displays
 - **HTTP Client**: httpx for API interactions with GitHub releases
-- **Platform Support**: platformdirs, readchar, truststore
 
 ## Code Style Guidelines
 
@@ -104,7 +104,7 @@ Tests live in `tests/` and run with pytest (installed through the `dev` extra).
 
 ### File Organization
 
-- **CLI Logic**: Keep in main `__init__.py` file with clear section separation
-- **Utilities**: Common functions in separate modules (helpers.py)
+- **CLI Logic**: Keep in `src/goalkit/__init__.py` with clear section separation; command modules live in `src/goalkit/commands/`
+- **Utilities**: Common functions in separate modules (`helpers.py`)
 - **Agent-Specific**: Templates and scripts organized by agent type
-- **Testing**: pytest suite under `tests/` using fixtures from `tests/conftest.py`
+- **Testing**: pytest tests in `tests/`, with markers declared in `pytest.ini`
