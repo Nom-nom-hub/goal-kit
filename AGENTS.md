@@ -1,4 +1,3 @@
-
 # Agent Development Guide for Goal Kit
 
 ## Build/Lint/Test Commands
@@ -6,57 +5,65 @@
 ### Build Commands
 
 - **Build package**: `uv build`
-- **Install locally**: `uv tool install --from . goalkeeper`
-- **Install globally**: `pip install -e .`
+- **Install locally**: `uv tool install --from . goalkit`
 
 ### Test Commands
 
-- **Run all tests**: `python scripts/python/optimization_tester.py`
-- **Run single test file**: `python scripts/python/optimization_tester.py --single <test_name>`
-- **Run integration tests**: `python scripts/python/optimization_tester.py --integration`
-- **Run performance tests**: `python scripts/python/optimization_tester.py --performance`
+Tests live in `tests/` and are configured by `pytest.ini`, which defines the
+`unit`, `integration`, `slow`, `shell`, and `cross_platform` markers.
+
+- **Run all tests**: `uv run --with pytest --with pytest-cov pytest -q`
+- **Run single test file**: `uv run --with pytest --with pytest-cov pytest -q tests/test_sample.py`
+- **Run integration tests**: `uv run --with pytest --with pytest-cov pytest -q -m integration`
+- **Run unit tests**: `uv run --with pytest --with pytest-cov pytest -q -m unit`
 
 ### Lint/Format Commands
 
-- **Format code**: `black src/ scripts/`
-- **Lint code**: `ruff check src/ scripts/`
-- **Type check**: `mypy src/ scripts/`
-- **Fix lint issues**: `ruff fix src/ scripts/`
+These checks are scoped to `src/` and are run through `uv` so no global tool
+install is required. They currently report pre-existing findings (black would
+reformat files, ruff reports lint errors, and mypy reports type errors); use
+the fix command below to apply the safe fixes.
+
+- **Format check**: `uv run --with black black --check src/`
+- **Lint code**: `uv run --with ruff ruff check src/`
+- **Type check**: `uv run --with mypy mypy src/`
+- **Fix lint issues**: `uv run --with ruff ruff check --fix src/`
 
 ## Architecture & Codebase Structure
 
 ### Core Components
 
-- **CLI Framework**: `src/goalkeeper_cli/__init__.py` - Main Typer-based CLI with agent initialization
+- **CLI Framework**: `src/goalkit/__init__.py` - Main Typer-based CLI with agent initialization
+- **CLI Commands**: `src/goalkit/commands/` - One module per command (status, milestones, metrics, tasks, reporting, prediction, analytics, aggregation, dependencies, export, doctor, webhooks)
 - **Agent Templates**: `templates/` - Agent-specific command templates and configurations
-- **Python Scripts**: `scripts/python/` - Backend logic for goal management, validation, and optimization
+- **Developer Scripts**: `scripts/python/` - Development utilities (`reviewer.py`, `generate_screenshots.py`); not part of the installed package
+- **Packaged Scripts**: `scripts/bash/` and `scripts/powershell/` - Goal management scripts invoked by agent commands
 - **Documentation**: `docs/` - MkDocs documentation with GitHub Pages deployment
 
 ### Key Subprojects/Modules
 
 - **Goal Management**: Scripts for creating, validating, and tracking goals
-- **Project Analysis**: `src/goalkeeper_cli/analyzer.py` - ProjectAnalyzer for goal extraction and health scoring (99% coverage, 23 tests)
-- **Execution Tracking**: `src/goalkeeper_cli/execution.py` - ExecutionTracker for milestone tracking and execution metrics (97% coverage, 33 tests)
-- **Status Command**: `src/goalkeeper_cli/commands/status.py` - Project status display with JSON output (100% coverage, 33 tests)
-- **Milestones Command**: `src/goalkeeper_cli/commands/milestones.py` - Milestone progress display with velocity and momentum metrics (99% coverage, 37 tests)
-- **Metrics Tracking**: `src/goalkeeper_cli/metrics.py` - MetricsTracker for custom metric recording and trend analysis (90% coverage, 22 tests)
-- **Metrics Command**: `src/goalkeeper_cli/commands/metrics.py` - Metrics display with filtering and health scoring (90% coverage, 24 tests)
-- **Task Management**: `src/goalkeeper_cli/tasks.py` - TaskTracker for task creation, status tracking, and aggregation (100% coverage, 37 tests)
-- **Tasks Command**: `src/goalkeeper_cli/commands/tasks.py` - Task display with filtering and statistics (95% coverage, 28 tests)
+- **Project Analysis**: `src/goalkit/analyzer.py` - ProjectAnalyzer for goal extraction and health scoring
+- **Execution Tracking**: `src/goalkit/execution.py` - ExecutionTracker for milestone tracking and execution metrics
+- **Status Command**: `src/goalkit/commands/status.py` - Project status display with JSON output
+- **Milestones Command**: `src/goalkit/commands/milestones.py` - Milestone progress display with velocity and momentum metrics
+- **Metrics Tracking**: `src/goalkit/metrics.py` - MetricsTracker for custom metric recording and trend analysis
+- **Metrics Command**: `src/goalkit/commands/metrics.py` - Metrics display with filtering and health scoring
+- **Task Management**: `src/goalkit/tasks.py` - TaskTracker for task creation, status tracking, and aggregation
+- **Tasks Command**: `src/goalkit/commands/tasks.py` - Task display with filtering and statistics
 - **Agent Integration**: Support for Claude, Copilot, Gemini, Cursor, and other AI assistants
-- **Methodology Validation**: Comprehensive testing framework for Goal-Driven Development processes
+- **Methodology Validation**: pytest-based testing framework for Goal-Driven Development processes
 - **Documentation System**: MkDocs-based documentation with automated deployment
 
 ### Internal APIs
 
-- **Agent Configuration API**: `AGENT_CONFIG` dict mapping agents to their settings
-- **ProjectAnalyzer API**: Analysis class with methods for project loading, goal parsing, completion calculation, health scoring, and phase detection
-- **ExecutionTracker API**: Tracker class with methods for milestone tracking, velocity calculation, momentum scoring, and completion estimation
+- **Agent Configuration API**: `AGENT_CONFIG` dict (defined in `src/goalkit/agents.py`) mapping agents to their settings
+- **Project Analyzer API**: `ProjectAnalyzer` class with methods for project loading, goal parsing, completion calculation, health scoring, and phase detection
+- **Execution Tracker API**: `ExecutionTracker` class with methods for milestone tracking, velocity calculation, momentum scoring, and completion estimation
 - **Status Command API**: Command-line interface for displaying project status with formatted text or JSON output
 - **Milestones Command API**: Command-line interface for displaying milestone progress with goal filtering and timeline visualization
-- **StepTracker**: Hierarchical progress tracking with Rich console output
-- **Template System**: Dynamic template downloading and extraction from GitHub releases
-- **Validation Framework**: Comprehensive goal and methodology validation scripts
+- **Step Tracker**: `StepTracker` in `src/goalkit/helpers.py` for hierarchical progress tracking with Rich console output
+- **Validation Framework**: Goal and methodology validation scripts under `scripts/`
 
 ### External Dependencies
 
@@ -97,7 +104,7 @@
 
 ### File Organization
 
-- **CLI Logic**: Keep in main `__init__.py` file with clear section separation
-- **Utilities**: Common functions in separate modules (common.py)
+- **CLI Logic**: Keep in `src/goalkit/__init__.py` with clear section separation; command modules live in `src/goalkit/commands/`
+- **Utilities**: Common functions in separate modules (`helpers.py`)
 - **Agent-Specific**: Templates and scripts organized by agent type
-- **Testing**: Custom test framework with structured result reporting
+- **Testing**: pytest tests in `tests/`, with markers declared in `pytest.ini`
